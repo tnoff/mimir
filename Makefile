@@ -254,7 +254,6 @@ LATEST_BUILD_IMAGE_TAG ?= pr17604-6e672dbad9@sha256:ca8d47b3b22913a3270aa53c2bf9
 TTY := $(shell test -t 0 && echo --tty || echo)
 MIMIR_VERSION := github.com/grafana/mimir/pkg/util/version
 
-REGO_POLICIES_PATH=operations/policies
 
 GO_TAGS := netgo,stringlabels
 GO_FLAGS := -ldflags "\
@@ -276,7 +275,7 @@ GOVOLUMES=	-v mimir-go-cache:/go/cache \
 # Mount local ssh credentials to be able to clone private repos when doing `mod-check`
 SSHVOLUME=  -v ~/.ssh/:/root/.ssh:$(CONTAINER_MOUNT_OPTIONS)
 
-exes $(EXES) $(EXES_RACE) protos $(PROTO_GOS) lint lint-checklocks lint-gh-action lint-packaging-scripts test test-with-race cover shell mod-check check-protos generate-doc format dist build-mixin format-mixin check-mixin-tests license check-license conftest-fmt check-conftest-fmt helm-conftest-test helm-conftest-quick-test conftest-verify check-helm-tests build-helm-tests print-go-version format-promql-tests check-promql-tests sync-upstream-promql-tests disable-failing-upstream-promql-tests format-protobuf check-protobuf-format generate-node-methods check-node-methods clean-node-methods build-jsonnet-tests check-jsonnet-tests: fetch-build-image
+exes $(EXES) $(EXES_RACE) protos $(PROTO_GOS) lint lint-checklocks lint-gh-action lint-packaging-scripts test test-with-race cover shell mod-check check-protos generate-doc format dist build-mixin format-mixin check-mixin-tests license check-license print-go-version format-promql-tests check-promql-tests sync-upstream-promql-tests disable-failing-upstream-promql-tests format-protobuf check-protobuf-format generate-node-methods check-node-methods clean-node-methods build-jsonnet-tests check-jsonnet-tests: fetch-build-image
 	@echo ">>>> Entering build container: $@"
 	$(SUDO) time docker run --rm $(TTY) -i -e TANKA_BIN $(SSHVOLUME) $(GOVOLUMES) $(BUILD_IMAGE) GOOS=$(GOOS) GOARCH=$(GOARCH) GOARM64=$(GOARM64) GOAMD64=$(GOAMD64) BINARY_SUFFIX=$(BINARY_SUFFIX) DASHBOARDS_HISTOGRAM_MODE=$(DASHBOARDS_HISTOGRAM_MODE) MIMIR_SYNC_BASELINE_REF=$(MIMIR_SYNC_BASELINE_REF) $@;
 
@@ -615,8 +614,6 @@ check-protobuf-format:
 
 generate-doc: ## Generates the config file documentation, without formatting it.
 generate-doc: clean-doc $(DOC_TEMPLATES:.template=.md) $(DOC_EMBED:.md=.md.embedmd)
-	# Make operations/helm/charts/*/README.md
-	helm-docs
 
 license: ## Add license header to files.
 	go run ./tools/add-license ./cmd ./integration ./pkg ./tools ./packaging ./development ./mimir-build-image ./operations ./.github
@@ -698,40 +695,8 @@ check-mixin-tests: ## Test the mixin files.
 format-mixin: ## Format the mixin files.
 	@find $(MIXIN_PATH) -type f -name '*.libsonnet' | xargs jsonnetfmt -i
 
-# Helm static tests
-
-HELM_SCRIPTS_PATH=operations/helm/scripts
-HELM_RAW_MANIFESTS_PATH=operations/helm/manifests-intermediate
-HELM_REFERENCE_MANIFESTS=operations/helm/tests
-
-conftest-fmt:
-	@conftest --rego-version=v0 fmt $(REGO_POLICIES_PATH)
-
-check-conftest-fmt: conftest-fmt
-	@./tools/find-diff-or-untracked.sh $(REGO_POLICIES_PATH) || (echo "Format the rego policies by running 'make conftest-fmt' and commit the changes" && false)
-
-conftest-verify:
-	@conftest --rego-version=v0 verify -p $(REGO_POLICIES_PATH) --report notes
-
-update-helm-dependencies:
-	@./$(HELM_SCRIPTS_PATH)/update-helm-dependencies.sh operations/helm/charts/mimir-distributed
-
-build-helm-tests: ## Build the helm golden records.
-build-helm-tests: update-helm-dependencies
-	@./$(HELM_SCRIPTS_PATH)/build.sh --intermediate-path $(HELM_RAW_MANIFESTS_PATH) --output-path $(HELM_REFERENCE_MANIFESTS)
-
-helm-conftest-quick-test: ## Does not rebuild the yaml manifests, use the target helm-conftest-test for that
-helm-conftest-quick-test:
-	@./$(HELM_SCRIPTS_PATH)/run-conftest.sh --policies-path $(REGO_POLICIES_PATH) --manifests-path $(HELM_RAW_MANIFESTS_PATH)
-
-helm-conftest-test: build-helm-tests helm-conftest-quick-test
-
-check-helm-tests: ## Check the helm golden records.
-check-helm-tests: build-helm-tests helm-conftest-test
-	@./tools/find-diff-or-untracked.sh $(HELM_REFERENCE_MANIFESTS) || (echo "Rebuild the Helm tests output by running 'make build-helm-tests' and commit the changes" && false)
-
 check-jsonnet-tests: ## Check the jsonnet tests output.
-check-jsonnet-tests: build-jsonnet-tests jsonnet-conftest-test
+check-jsonnet-tests: build-jsonnet-tests
 	@./tools/find-diff-or-untracked.sh operations/mimir-tests || (echo "Please rebuild jsonnet tests output 'make build-jsonnet-tests'" && false)
 
 build-jsonnet-tests: ## Build the jsonnet tests.
@@ -881,19 +846,6 @@ check-jsonnet-getting-started: ## Check the jsonnet getting started examples.
 	cat ./operations/mimir/getting-started.sh \
 		| sed 's/\(jb install github.com\/grafana\/mimir\/operations\/mimir@main\)/\1 \&\& rm -fr .\/vendor\/mimir \&\& cp -r ..\/operations\/mimir .\/vendor\/mimir\//g' \
 		| bash
-
-operations/helm/charts/mimir-distributed/charts: operations/helm/charts/mimir-distributed/Chart.yaml operations/helm/charts/mimir-distributed/Chart.lock
-	@cd ./operations/helm/charts/mimir-distributed && helm dependency update
-
-check-helm-jsonnet-diff: ## Check the helm jsonnet diff.
-check-helm-jsonnet-diff: operations/helm/charts/mimir-distributed/charts build-jsonnet-tests
-	@./operations/compare-helm-with-jsonnet/compare-helm-with-jsonnet.sh
-
-jsonnet-conftest-quick-test: ## Does not rebuild the yaml manifests, use the target jsonnet-conftest-test for that
-jsonnet-conftest-quick-test:
-	@./operations/mimir-tests/run-conftest.sh --policies-path $(REGO_POLICIES_PATH) --manifests-path ./operations/mimir-tests
-
-jsonnet-conftest-test: build-jsonnet-tests jsonnet-conftest-quick-test
 
 DEV_ENV_COMPOSE_CHECKS := $(patsubst development/%/docker-compose.jsonnet,check-development-%-docker-compose-yaml,$(wildcard development/*/docker-compose.jsonnet))
 
