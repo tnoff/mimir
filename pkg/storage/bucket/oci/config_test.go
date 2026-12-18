@@ -48,7 +48,7 @@ func TestConfig_Validate(t *testing.T) {
 		"default":                     {cfg: Config{Provider: ProviderDefault, BucketName: "b"}},
 		"instance principal":          {cfg: Config{Provider: ProviderInstancePrincipal, BucketName: "b"}},
 		"oke workload identity":       {cfg: Config{Provider: ProviderOKEWorkloadIdentity, BucketName: "b"}},
-		"missing bucket name":         {cfg: Config{Provider: ProviderResourcePrincipal}, expected: ErrNoBucketName},
+		"missing bucket name":         {cfg: Config{Provider: ProviderResourcePrincipal}}, // checked when a client is created
 		"unsupported provider":        {cfg: Config{Provider: "raw", BucketName: "b"}, expected: ErrUnsupportedProvider},
 		"empty provider":              {cfg: Config{BucketName: "b"}, expected: ErrUnsupportedProvider},
 		"unknown provider, no bucket": {cfg: Config{Provider: "nope"}, expected: ErrUnsupportedProvider},
@@ -64,4 +64,9 @@ func TestNewBucketClient_UnsupportedProvider(t *testing.T) {
 	_, err := NewBucketClient(Config{Provider: "bogus", BucketName: "b"}, "test", log.NewNopLogger())
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "unsupported OCI provider")
+}
+
+func TestNewBucketClient_NoBucketName(t *testing.T) {
+	_, err := NewBucketClient(Config{Provider: ProviderResourcePrincipal}, "test", log.NewNopLogger())
+	assert.ErrorIs(t, err, ErrNoBucketName)
 }
