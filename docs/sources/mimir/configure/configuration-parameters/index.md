@@ -616,7 +616,7 @@ The `common` block holds configurations that configure multiple components at a 
 
 ```yaml
 storage:
-  # Backend storage to use. Supported backends are: s3, gcs, azure, swift,
+  # Backend storage to use. Supported backends are: s3, gcs, azure, swift, oci,
   # filesystem.
   # CLI flag: -common.storage.backend
   [backend: <string> | default = "filesystem"]
@@ -640,6 +640,11 @@ storage:
   # Object Storage (Swift) object storage backend.
   # The CLI flags prefix for this block configuration is: common.storage
   [swift: <swift_storage_backend>]
+
+  # The oci_storage_backend block configures the connection to Oracle Cloud
+  # Infrastructure (OCI) Object Storage.
+  # The CLI flags prefix for this block configuration is: common.storage
+  [oci: <oci_storage_backend>]
 
   # The filesystem_storage_backend block configures the usage of local file
   # system as object storage backend.
@@ -3113,7 +3118,7 @@ tenant_federation:
 The `ruler_storage` block configures the ruler storage backend.
 
 ```yaml
-# Backend storage to use. Supported backends are: s3, gcs, azure, swift,
+# Backend storage to use. Supported backends are: s3, gcs, azure, swift, oci,
 # filesystem, local.
 # CLI flag: -ruler-storage.backend
 [backend: <string> | default = "filesystem"]
@@ -3137,6 +3142,11 @@ The `ruler_storage` block configures the ruler storage backend.
 # Storage (Swift) object storage backend.
 # The CLI flags prefix for this block configuration is: ruler-storage
 [swift: <swift_storage_backend>]
+
+# The oci_storage_backend block configures the connection to Oracle Cloud
+# Infrastructure (OCI) Object Storage.
+# The CLI flags prefix for this block configuration is: ruler-storage
+[oci: <oci_storage_backend>]
 
 # The filesystem_storage_backend block configures the usage of local file system
 # as object storage backend.
@@ -3536,7 +3546,7 @@ alertmanager_client:
 The `alertmanager_storage` block configures the alertmanager storage backend.
 
 ```yaml
-# Backend storage to use. Supported backends are: s3, gcs, azure, swift,
+# Backend storage to use. Supported backends are: s3, gcs, azure, swift, oci,
 # filesystem, local.
 # CLI flag: -alertmanager-storage.backend
 [backend: <string> | default = "filesystem"]
@@ -3560,6 +3570,11 @@ The `alertmanager_storage` block configures the alertmanager storage backend.
 # Storage (Swift) object storage backend.
 # The CLI flags prefix for this block configuration is: alertmanager-storage
 [swift: <swift_storage_backend>]
+
+# The oci_storage_backend block configures the connection to Oracle Cloud
+# Infrastructure (OCI) Object Storage.
+# The CLI flags prefix for this block configuration is: alertmanager-storage
+[oci: <oci_storage_backend>]
 
 # The filesystem_storage_backend block configures the usage of local file system
 # as object storage backend.
@@ -5992,7 +6007,7 @@ ordered_consumption:
 The `blocks_storage` block configures the blocks storage.
 
 ```yaml
-# Backend storage to use. Supported backends are: s3, gcs, azure, swift,
+# Backend storage to use. Supported backends are: s3, gcs, azure, swift, oci,
 # filesystem.
 # CLI flag: -blocks-storage.backend
 [backend: <string> | default = "filesystem"]
@@ -6016,6 +6031,11 @@ The `blocks_storage` block configures the blocks storage.
 # Storage (Swift) object storage backend.
 # The CLI flags prefix for this block configuration is: blocks-storage
 [swift: <swift_storage_backend>]
+
+# The oci_storage_backend block configures the connection to Oracle Cloud
+# Infrastructure (OCI) Object Storage.
+# The CLI flags prefix for this block configuration is: blocks-storage
+[oci: <oci_storage_backend>]
 
 # The filesystem_storage_backend block configures the usage of local file system
 # as object storage backend.
@@ -7711,6 +7731,40 @@ The `swift_storage_backend` block configures the connection to OpenStack Object 
 # no data is received on a request.
 # CLI flag: -<prefix>.swift.request-timeout
 [request_timeout: <duration> | default = 5s]
+```
+
+### oci_storage_backend
+
+The `oci_storage_backend` block configures the connection to Oracle Cloud Infrastructure (OCI) Object Storage. The supported CLI flags `<prefix>` used to reference this configuration block are:
+
+- `alertmanager-storage`
+- `blocks-storage`
+- `common.storage`
+- `ruler-storage`
+
+&nbsp;
+
+```yaml
+# How requests to OCI Object Storage are authenticated. Supported values are:
+# resource-principal, default, instance-principal, oke-workload-identity.
+# CLI flag: -<prefix>.oci.provider
+[provider: <string> | default = "resource-principal"]
+
+# OCI Object Storage bucket name.
+# CLI flag: -<prefix>.oci.bucket-name
+[bucket_name: <string> | default = ""]
+
+# OCI region of the bucket, for example us-ashburn-1. With the
+# resource-principal provider it overrides OCI_RESOURCE_PRINCIPAL_REGION, which
+# is otherwise required.
+# CLI flag: -<prefix>.oci.region
+[region: <string> | default = ""]
+
+# OCI Object Storage namespace of the tenancy. When empty it is looked up on
+# start, which needs a permission (read objectstorage-namespaces) that a policy
+# scoped to one bucket does not grant, so set it in that case.
+# CLI flag: -<prefix>.oci.namespace
+[namespace: <string> | default = ""]
 ```
 
 ### filesystem_storage_backend

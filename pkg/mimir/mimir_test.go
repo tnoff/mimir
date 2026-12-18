@@ -456,6 +456,34 @@ func TestConfigValidation(t *testing.T) {
 			expectedError: nil,
 		},
 		{
+			name: "OCI: should fail if bucket names are shared between alertmanager and blocks storage",
+			getTestConfig: func() *Config {
+				cfg := newDefaultConfig()
+				_ = cfg.Target.Set("all,alertmanager")
+
+				for _, bucketCfg := range []*bucket.Config{&cfg.BlocksStorage.Bucket, &cfg.AlertmanagerStorage.Config} {
+					bucketCfg.Backend = bucket.OCI
+					bucketCfg.OCI.BucketName = "b1"
+				}
+				return cfg
+			},
+			expectedError: errInvalidBucketConfig,
+		},
+		{
+			name: "OCI: should pass if bucket names differ between alertmanager and blocks storage",
+			getTestConfig: func() *Config {
+				cfg := newDefaultConfig()
+				_ = cfg.Target.Set("all,alertmanager")
+
+				for i, bucketCfg := range []*bucket.Config{&cfg.BlocksStorage.Bucket, &cfg.AlertmanagerStorage.Config} {
+					bucketCfg.Backend = bucket.OCI
+					bucketCfg.OCI.BucketName = fmt.Sprintf("b%d", i)
+				}
+				return cfg
+			},
+			expectedError: nil,
+		},
+		{
 			name: "Alertmanager: should ignore invalid alertmanager configuration when alertmanager is not running",
 			getTestConfig: func() *Config {
 				cfg := newDefaultConfig()

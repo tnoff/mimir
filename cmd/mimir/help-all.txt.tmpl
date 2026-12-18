@@ -42,7 +42,7 @@ Usage of ./cmd/mimir/mimir:
   -alertmanager-storage.azure.user-assigned-id string
     	User assigned managed identity. If empty, then System assigned identity is used.
   -alertmanager-storage.backend string
-    	Backend storage to use. Supported backends are: s3, gcs, azure, swift, filesystem, local. (default "filesystem")
+    	Backend storage to use. Supported backends are: s3, gcs, azure, swift, oci, filesystem, local. (default "filesystem")
   -alertmanager-storage.filesystem.dir string
     	Local filesystem storage directory. (default "alertmanager")
   -alertmanager-storage.gcs.bucket-name string
@@ -79,6 +79,14 @@ Usage of ./cmd/mimir/mimir:
     	Maximum time to wait for a TLS handshake. Set to 0 for no limit. (default 10s)
   -alertmanager-storage.local.path string
     	Path at which alertmanager configurations are stored.
+  -alertmanager-storage.oci.bucket-name string
+    	OCI Object Storage bucket name.
+  -alertmanager-storage.oci.namespace string
+    	OCI Object Storage namespace of the tenancy. When empty it is looked up on start, which needs a permission (read objectstorage-namespaces) that a policy scoped to one bucket does not grant, so set it in that case.
+  -alertmanager-storage.oci.provider string
+    	How requests to OCI Object Storage are authenticated. Supported values are: resource-principal, default, instance-principal, oke-workload-identity. (default "resource-principal")
+  -alertmanager-storage.oci.region string
+    	OCI region of the bucket, for example us-ashburn-1. With the resource-principal provider it overrides OCI_RESOURCE_PRINCIPAL_REGION, which is otherwise required.
   -alertmanager-storage.s3.access-key-id string
     	S3 access key ID
   -alertmanager-storage.s3.bucket-lookup-type value
@@ -426,7 +434,7 @@ Usage of ./cmd/mimir/mimir:
   -blocks-storage.azure.user-assigned-id string
     	User assigned managed identity. If empty, then System assigned identity is used.
   -blocks-storage.backend string
-    	Backend storage to use. Supported backends are: s3, gcs, azure, swift, filesystem. (default "filesystem")
+    	Backend storage to use. Supported backends are: s3, gcs, azure, swift, oci, filesystem. (default "filesystem")
   -blocks-storage.bucket-store.batch-series-size int
     	This option controls how many series to fetch per batch. The batch size must be greater than 0. (default 5000)
   -blocks-storage.bucket-store.block-sync-concurrency int
@@ -725,6 +733,14 @@ Usage of ./cmd/mimir/mimir:
     	JSON either from a Google Developers Console client_credentials.json file, or a Google Developers service account key. Needs to be valid JSON, not a filesystem path.
   -blocks-storage.gcs.tls-handshake-timeout duration
     	Maximum time to wait for a TLS handshake. Set to 0 for no limit. (default 10s)
+  -blocks-storage.oci.bucket-name string
+    	OCI Object Storage bucket name.
+  -blocks-storage.oci.namespace string
+    	OCI Object Storage namespace of the tenancy. When empty it is looked up on start, which needs a permission (read objectstorage-namespaces) that a policy scoped to one bucket does not grant, so set it in that case.
+  -blocks-storage.oci.provider string
+    	How requests to OCI Object Storage are authenticated. Supported values are: resource-principal, default, instance-principal, oke-workload-identity. (default "resource-principal")
+  -blocks-storage.oci.region string
+    	OCI region of the bucket, for example us-ashburn-1. With the resource-principal provider it overrides OCI_RESOURCE_PRINCIPAL_REGION, which is otherwise required.
   -blocks-storage.s3.access-key-id string
     	S3 access key ID
   -blocks-storage.s3.bucket-lookup-type value
@@ -966,7 +982,7 @@ Usage of ./cmd/mimir/mimir:
   -common.storage.azure.user-assigned-id string
     	User assigned managed identity. If empty, then System assigned identity is used.
   -common.storage.backend string
-    	Backend storage to use. Supported backends are: s3, gcs, azure, swift, filesystem. (default "filesystem")
+    	Backend storage to use. Supported backends are: s3, gcs, azure, swift, oci, filesystem. (default "filesystem")
   -common.storage.filesystem.dir string
     	Local filesystem storage directory.
   -common.storage.gcs.bucket-name string
@@ -1001,6 +1017,14 @@ Usage of ./cmd/mimir/mimir:
     	JSON either from a Google Developers Console client_credentials.json file, or a Google Developers service account key. Needs to be valid JSON, not a filesystem path.
   -common.storage.gcs.tls-handshake-timeout duration
     	Maximum time to wait for a TLS handshake. Set to 0 for no limit. (default 10s)
+  -common.storage.oci.bucket-name string
+    	OCI Object Storage bucket name.
+  -common.storage.oci.namespace string
+    	OCI Object Storage namespace of the tenancy. When empty it is looked up on start, which needs a permission (read objectstorage-namespaces) that a policy scoped to one bucket does not grant, so set it in that case.
+  -common.storage.oci.provider string
+    	How requests to OCI Object Storage are authenticated. Supported values are: resource-principal, default, instance-principal, oke-workload-identity. (default "resource-principal")
+  -common.storage.oci.region string
+    	OCI region of the bucket, for example us-ashburn-1. With the resource-principal provider it overrides OCI_RESOURCE_PRINCIPAL_REGION, which is otherwise required.
   -common.storage.s3.access-key-id string
     	S3 access key ID
   -common.storage.s3.bucket-lookup-type value
@@ -3138,7 +3162,7 @@ Usage of ./cmd/mimir/mimir:
   -ruler-storage.azure.user-assigned-id string
     	User assigned managed identity. If empty, then System assigned identity is used.
   -ruler-storage.backend string
-    	Backend storage to use. Supported backends are: s3, gcs, azure, swift, filesystem, local. (default "filesystem")
+    	Backend storage to use. Supported backends are: s3, gcs, azure, swift, oci, filesystem, local. (default "filesystem")
   -ruler-storage.cache.backend string
     	Backend for ruler storage cache, if not empty. The cache is supported for any storage backend except "local". Supported values: memcached.
   -ruler-storage.cache.memcached.addresses comma-separated-list-of-strings
@@ -3217,6 +3241,14 @@ Usage of ./cmd/mimir/mimir:
     	Maximum time to wait for a TLS handshake. Set to 0 for no limit. (default 10s)
   -ruler-storage.local.directory string
     	Directory to scan for rules
+  -ruler-storage.oci.bucket-name string
+    	OCI Object Storage bucket name.
+  -ruler-storage.oci.namespace string
+    	OCI Object Storage namespace of the tenancy. When empty it is looked up on start, which needs a permission (read objectstorage-namespaces) that a policy scoped to one bucket does not grant, so set it in that case.
+  -ruler-storage.oci.provider string
+    	How requests to OCI Object Storage are authenticated. Supported values are: resource-principal, default, instance-principal, oke-workload-identity. (default "resource-principal")
+  -ruler-storage.oci.region string
+    	OCI region of the bucket, for example us-ashburn-1. With the resource-principal provider it overrides OCI_RESOURCE_PRINCIPAL_REGION, which is otherwise required.
   -ruler-storage.s3.access-key-id string
     	S3 access key ID
   -ruler-storage.s3.bucket-lookup-type value

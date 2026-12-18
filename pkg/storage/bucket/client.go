@@ -25,6 +25,7 @@ import (
 	"github.com/grafana/mimir/pkg/storage/bucket/azure"
 	"github.com/grafana/mimir/pkg/storage/bucket/filesystem"
 	"github.com/grafana/mimir/pkg/storage/bucket/gcs"
+	"github.com/grafana/mimir/pkg/storage/bucket/oci"
 	"github.com/grafana/mimir/pkg/storage/bucket/s3"
 	"github.com/grafana/mimir/pkg/storage/bucket/swift"
 )
@@ -44,6 +45,9 @@ const (
 	// Swift is the value for the Openstack Swift storage backend.
 	Swift = "swift"
 
+	// OCI is the value for the Oracle Cloud Infrastructure Object Storage backend.
+	OCI = "oci"
+
 	// Filesystem is the value for the filesystem storage backend.
 	Filesystem = "filesystem"
 
@@ -56,7 +60,7 @@ const (
 )
 
 var (
-	SupportedBackends = []string{S3, GCS, Azure, Swift, Filesystem}
+	SupportedBackends = []string{S3, GCS, Azure, Swift, OCI, Filesystem}
 
 	ErrUnsupportedStorageBackend        = errors.New("unsupported storage backend")
 	ErrInvalidCharactersInStoragePrefix = errors.New("storage prefix contains invalid characters, it may only contain digits and English alphabet letters")
@@ -70,6 +74,7 @@ type StorageBackendConfig struct {
 	GCS        gcs.Config        `yaml:"gcs"`
 	Azure      azure.Config      `yaml:"azure"`
 	Swift      swift.Config      `yaml:"swift"`
+	OCI        oci.Config        `yaml:"oci"`
 	Filesystem filesystem.Config `yaml:"filesystem"`
 
 	// Used to inject additional backends into the config. Allows for this config to
@@ -96,6 +101,7 @@ func (cfg *StorageBackendConfig) RegisterFlagsWithPrefixAndDefaultDirectory(pref
 		cfg.GCS.RegisterFlagsWithPrefix(prefix, f)
 		cfg.Azure.RegisterFlagsWithPrefix(prefix, f)
 		cfg.Swift.RegisterFlagsWithPrefix(prefix, f)
+		cfg.OCI.RegisterFlagsWithPrefix(prefix, f)
 		cfg.Filesystem.RegisterFlagsWithPrefixAndDefaultDirectory(prefix, dir, f)
 
 		f.StringVar(&cfg.Backend, prefix+"backend", Filesystem, fmt.Sprintf("Backend storage to use. Supported backends are: %s.", strings.Join(cfg.supportedBackends(), ", ")))
@@ -117,6 +123,12 @@ func (cfg *StorageBackendConfig) Validate() error {
 
 	if cfg.Backend == S3 {
 		if err := cfg.S3.Validate(); err != nil {
+			return err
+		}
+	}
+
+	if cfg.Backend == OCI {
+		if err := cfg.OCI.Validate(); err != nil {
 			return err
 		}
 	}
@@ -160,7 +172,7 @@ func (cfg *Config) Validate() error {
 	return cfg.StorageBackendConfig.Validate()
 }
 
-// BucketName returns the configured bucket (S3/GCS), container (Azure/Swift) or directory (filesystem)
+// BucketName returns the configured bucket (S3/GCS/OCI), container (Azure/Swift) or directory (filesystem)
 // name for the active backend, or an empty string for an unknown backend.
 func (cfg *Config) BucketName() string {
 	switch cfg.Backend {
@@ -172,6 +184,8 @@ func (cfg *Config) BucketName() string {
 		return cfg.Azure.ContainerName
 	case Swift:
 		return cfg.Swift.ContainerName
+	case OCI:
+		return cfg.OCI.BucketName
 	case Filesystem:
 		return cfg.Filesystem.Directory
 	}
@@ -191,6 +205,8 @@ func (cfg Config) ReadCompartmentConfig(readCompartmentID int) Config {
 		cfg.Azure.ContainerName = compartments.ReplaceReadCompartment(cfg.Azure.ContainerName, readCompartmentID)
 	case Swift:
 		cfg.Swift.ContainerName = compartments.ReplaceReadCompartment(cfg.Swift.ContainerName, readCompartmentID)
+	case OCI:
+		cfg.OCI.BucketName = compartments.ReplaceReadCompartment(cfg.OCI.BucketName, readCompartmentID)
 	case Filesystem:
 		cfg.Filesystem.Directory = compartments.ReplaceReadCompartment(cfg.Filesystem.Directory, readCompartmentID)
 	}
@@ -213,6 +229,8 @@ func NewClient(ctx context.Context, cfg Config, name string, logger log.Logger, 
 		backendClient, err = azure.NewBucketClient(cfg.Azure, name, logger)
 	case Swift:
 		backendClient, err = swift.NewBucketClient(cfg.Swift, name, logger)
+	case OCI:
+		backendClient, err = oci.NewBucketClient(cfg.OCI, name, logger)
 	case Filesystem:
 		backendClient, err = filesystem.NewBucketClient(cfg.Filesystem)
 	default:
