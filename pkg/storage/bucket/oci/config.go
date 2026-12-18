@@ -29,7 +29,7 @@ var (
 
 	// ErrUnsupportedProvider is returned for a provider that is not one of the supported values.
 	ErrUnsupportedProvider = fmt.Errorf("unsupported OCI provider (supported values: %s)", strings.Join(supportedProviders, ", "))
-	// ErrNoBucketName is returned when no bucket name is set.
+	// ErrNoBucketName is returned when a bucket client is created with no bucket name.
 	ErrNoBucketName = errors.New("the OCI bucket name must be set")
 )
 
@@ -59,8 +59,8 @@ func (cfg *Config) Validate() error {
 	if !slices.Contains(supportedProviders, cfg.Provider) {
 		return ErrUnsupportedProvider
 	}
-	if cfg.BucketName == "" {
-		return ErrNoBucketName
-	}
+	// The bucket name is not checked here: Mimir validates every storage block (alertmanager included) whether or
+	// not the component runs, so a name required here would force a bucket for storage that is never used. The
+	// check is in NewBucketClient, which only runs for the storage a component actually opens.
 	return nil
 }

@@ -216,9 +216,9 @@ func TestClient_ConfigValidation(t *testing.T) {
 			cfg:  Config{StorageBackendConfig: StorageBackendConfig{Backend: OCI, OCI: oci.Config{Provider: oci.ProviderResourcePrincipal, BucketName: "blocks"}}},
 		},
 		{
-			name:          "OCI backend without a bucket name",
-			cfg:           Config{StorageBackendConfig: StorageBackendConfig{Backend: OCI, OCI: oci.Config{Provider: oci.ProviderResourcePrincipal}}},
-			expectedError: oci.ErrNoBucketName,
+			// Storage a component does not use (alertmanager, when only blocks are configured) has no bucket.
+			name: "OCI backend without a bucket name",
+			cfg:  Config{StorageBackendConfig: StorageBackendConfig{Backend: OCI, OCI: oci.Config{Provider: oci.ProviderResourcePrincipal}}},
 		},
 		{
 			name:          "OCI backend with an unsupported provider",
