@@ -1,0 +1,26 @@
+# tnoff fork only: upstream's cmd/mimir/Dockerfile copies a binary that `make` built outside the image, which the
+# fork's CD does not run. This one builds from source, the same flags as upstream's Makefile (GO_FLAGS), on the
+# runner's own architecture (arm64: the cluster is OKE Ampere A1). Not in upstream, so a rebase cannot conflict.
+ARG GO_VERSION=1.26.11
+
+FROM golang:${GO_VERSION} AS build
+ARG REVISION=unknown
+COPY . /src/mimir
+WORKDIR /src/mimir
+RUN CGO_ENABLED=0 go build -tags netgo,stringlabels \
+      -ldflags "-X github.com/grafana/mimir/pkg/util/version.Branch=main \
+                -X github.com/grafana/mimir/pkg/util/version.Revision=${REVISION} \
+                -X github.com/grafana/mimir/pkg/util/version.Version=$(cat VERSION)-oci \
+                -extldflags '-static' -s -w" \
+      -o /out/mimir ./cmd/mimir
+
+# Same base image as upstream's Dockerfile (a multi-arch distroless static).
+FROM gcr.io/distroless/static-debian13@sha256:448810357cc8e67b7208988abdba0f5ec3d3aebee0a5b13eb624979792cffc0f
+COPY --from=build /out/mimir /bin/mimir
+EXPOSE 8080
+ENTRYPOINT [ "/bin/mimir" ]
+
+ARG REVISION
+LABEL org.opencontainers.image.title="mimir-oci" \
+      org.opencontainers.image.source="https://github.com/tnoff/mimir" \
+      org.opencontainers.image.revision="${REVISION}"
