@@ -28,6 +28,7 @@ import (
 	"github.com/grafana/mimir/pkg/storage/bucket/azure"
 	"github.com/grafana/mimir/pkg/storage/bucket/filesystem"
 	"github.com/grafana/mimir/pkg/storage/bucket/gcs"
+	"github.com/grafana/mimir/pkg/storage/bucket/oci"
 	"github.com/grafana/mimir/pkg/storage/bucket/s3"
 	"github.com/grafana/mimir/pkg/storage/bucket/swift"
 	"github.com/grafana/mimir/pkg/storage/ingest"
@@ -174,6 +175,11 @@ var (
 			Name:       "swift_storage_backend",
 			StructType: reflect.TypeOf(swift.Config{}),
 			Desc:       "The swift_storage_backend block configures the connection to OpenStack Object Storage (Swift) object storage backend.",
+		},
+		{
+			Name:       "oci_storage_backend",
+			StructType: reflect.TypeOf(oci.Config{}),
+			Desc:       "The oci_storage_backend block configures the connection to Oracle Cloud Infrastructure (OCI) Object Storage.",
 		},
 		{
 			Name:       "filesystem_storage_backend",

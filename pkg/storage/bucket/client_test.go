@@ -21,6 +21,7 @@ import (
 
 	"github.com/grafana/mimir/pkg/compartments"
 	"github.com/grafana/mimir/pkg/storage/bucket/filesystem"
+	"github.com/grafana/mimir/pkg/storage/bucket/oci"
 	"github.com/grafana/mimir/pkg/util/test"
 )
 
@@ -38,6 +39,7 @@ func TestConfig_ReadCompartmentConfig(t *testing.T) {
 		"gcs":        {backend: GCS, setName: func(c *Config, n string) { c.GCS.BucketName = n }, readName: func(c Config) string { return c.GCS.BucketName }, templateName: "blocks-rc-" + placeholder, wantName: "blocks-rc-2"},
 		"azure":      {backend: Azure, setName: func(c *Config, n string) { c.Azure.ContainerName = n }, readName: func(c Config) string { return c.Azure.ContainerName }, templateName: "blocks-rc-" + placeholder, wantName: "blocks-rc-2"},
 		"swift":      {backend: Swift, setName: func(c *Config, n string) { c.Swift.ContainerName = n }, readName: func(c Config) string { return c.Swift.ContainerName }, templateName: "blocks-rc-" + placeholder, wantName: "blocks-rc-2"},
+		"oci":        {backend: OCI, setName: func(c *Config, n string) { c.OCI.BucketName = n }, readName: func(c Config) string { return c.OCI.BucketName }, templateName: "blocks-rc-" + placeholder, wantName: "blocks-rc-2"},
 		"filesystem": {backend: Filesystem, setName: func(c *Config, n string) { c.Filesystem.Directory = n }, readName: func(c Config) string { return c.Filesystem.Directory }, templateName: "blocks-rc-" + placeholder, wantName: "blocks-rc-2"},
 	}
 
@@ -208,6 +210,20 @@ func TestClient_ConfigValidation(t *testing.T) {
 			name:          "unsupported backend",
 			cfg:           Config{StorageBackendConfig: StorageBackendConfig{Backend: "flash drive"}},
 			expectedError: ErrUnsupportedStorageBackend,
+		},
+		{
+			name: "valid OCI backend",
+			cfg:  Config{StorageBackendConfig: StorageBackendConfig{Backend: OCI, OCI: oci.Config{Provider: oci.ProviderResourcePrincipal, BucketName: "blocks"}}},
+		},
+		{
+			name:          "OCI backend without a bucket name",
+			cfg:           Config{StorageBackendConfig: StorageBackendConfig{Backend: OCI, OCI: oci.Config{Provider: oci.ProviderResourcePrincipal}}},
+			expectedError: oci.ErrNoBucketName,
+		},
+		{
+			name:          "OCI backend with an unsupported provider",
+			cfg:           Config{StorageBackendConfig: StorageBackendConfig{Backend: OCI, OCI: oci.Config{Provider: "raw", BucketName: "blocks"}}},
+			expectedError: oci.ErrUnsupportedProvider,
 		},
 	}
 
