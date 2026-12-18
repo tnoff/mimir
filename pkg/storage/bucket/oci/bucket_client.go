@@ -11,6 +11,10 @@ import (
 
 // NewBucketClient creates a new OCI Object Storage bucket client.
 func NewBucketClient(cfg Config, _ string, logger log.Logger) (objstore.Bucket, error) {
+	if cfg.BucketName == "" {
+		return nil, ErrNoBucketName
+	}
+
 	// Hand the thanos provider only the keys that are set: it starts from its own defaults (timeouts, connection
 	// pool) and unmarshals the YAML over them, so a fully populated struct would reset those to zero.
 	bucketConfig := map[string]string{
