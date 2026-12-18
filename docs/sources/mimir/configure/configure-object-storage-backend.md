@@ -18,6 +18,7 @@ The supported backends are:
 - [Google Cloud Storage](https://cloud.google.com/storage)
 - [Azure Blob Storage](https://azure.microsoft.com/es-es/services/storage/blobs/)
 - [Swift (OpenStack Object Storage)](https://wiki.openstack.org/wiki/Swift)
+- [Oracle Cloud Infrastructure (OCI) Object Storage](https://docs.oracle.com/en-us/iaas/Content/Object/home.htm)
 
 {{% admonition type="note" %}}
 Like Amazon S3, the chosen object storage implementation must not create directories.
@@ -210,4 +211,37 @@ alertmanager_storage:
 ruler_storage:
   swift:
     container_name: mimir-ruler
+```
+
+### Oracle Cloud Infrastructure (OCI) Object Storage
+
+Mimir talks to OCI Object Storage through its native API, so it needs no S3-compatible gateway and no stored customer secret key. The `provider` setting chooses how requests are signed:
+
+- `resource-principal` (the default): signs with the OCI resource principal of the workload. Mimir reads the session token (RPST) and private key from the files named by the `OCI_RESOURCE_PRINCIPAL_VERSION` (`2.2`), `OCI_RESOURCE_PRINCIPAL_RPST`, `OCI_RESOURCE_PRINCIPAL_PRIVATE_PEM` and `OCI_RESOURCE_PRINCIPAL_REGION` environment variables, and reads the token file again as it is replaced, so a sidecar can keep it refreshed.
+- `default`: the OCI SDK's default configuration (the `~/.oci/config` file and its environment variables).
+- `instance-principal`: the principal of the compute instance Mimir runs on.
+- `oke-workload-identity`: the OKE workload identity of the pod, which needs an enhanced OKE cluster.
+
+Set `namespace` when the policy only grants access to the bucket. When it is empty, Mimir looks the namespace up on start, which needs the `read objectstorage-namespaces` permission.
+
+```yaml
+common:
+  storage:
+    backend: oci
+    oci:
+      provider: resource-principal
+      region: us-ashburn-1
+      namespace: my-tenancy-namespace
+
+blocks_storage:
+  oci:
+    bucket_name: mimir-blocks
+
+alertmanager_storage:
+  oci:
+    bucket_name: mimir-alertmanager
+
+ruler_storage:
+  oci:
+    bucket_name: mimir-ruler
 ```

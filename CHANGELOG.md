@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased (tnoff fork)
+
+### Grafana Mimir
+
+* [FEATURE] Object storage: Add the `oci` backend for Oracle Cloud Infrastructure Object Storage, signing with the workload's OCI resource principal (`-<prefix>.oci.*` flags, `oci_storage_backend` config block). It uses the `resource-principal` provider added to `thanos-io/objstore` in the tnoff fork (`replace` in `go.mod`).
+
 ## 3.2.7
 
 ### Grafana Mimir

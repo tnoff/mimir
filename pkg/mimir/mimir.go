@@ -568,6 +568,11 @@ func validateBucketConfig(cfg bucket.Config, blockStorageBucketCfg bucket.Config
 		if cfg.Swift.ContainerName == blockStorageBucketCfg.Swift.ContainerName && cfg.Swift.ProjectName == blockStorageBucketCfg.Swift.ProjectName {
 			return errors.New("Swift container and project names and storage prefix cannot be the same as the ones used in blocks storage config")
 		}
+
+	case bucket.OCI:
+		if cfg.OCI.BucketName == blockStorageBucketCfg.OCI.BucketName {
+			return errors.New("OCI bucket name and storage prefix cannot be the same as the one used in blocks storage config")
+		}
 	}
 	return nil
 }

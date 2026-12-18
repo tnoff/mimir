@@ -10012,7 +10012,7 @@
           "kind": "field",
           "name": "backend",
           "required": false,
-          "desc": "Backend storage to use. Supported backends are: s3, gcs, azure, swift, filesystem.",
+          "desc": "Backend storage to use. Supported backends are: s3, gcs, azure, swift, oci, filesystem.",
           "fieldValue": null,
           "fieldDefaultValue": "filesystem",
           "fieldFlag": "blocks-storage.backend",
@@ -11036,6 +11036,56 @@
               "fieldFlag": "blocks-storage.swift.request-timeout",
               "fieldType": "duration",
               "fieldCategory": "advanced"
+            }
+          ],
+          "fieldValue": null,
+          "fieldDefaultValue": null
+        },
+        {
+          "kind": "block",
+          "name": "oci",
+          "required": false,
+          "desc": "",
+          "blockEntries": [
+            {
+              "kind": "field",
+              "name": "provider",
+              "required": false,
+              "desc": "How requests to OCI Object Storage are authenticated. Supported values are: resource-principal, default, instance-principal, oke-workload-identity.",
+              "fieldValue": null,
+              "fieldDefaultValue": "resource-principal",
+              "fieldFlag": "blocks-storage.oci.provider",
+              "fieldType": "string"
+            },
+            {
+              "kind": "field",
+              "name": "bucket_name",
+              "required": false,
+              "desc": "OCI Object Storage bucket name.",
+              "fieldValue": null,
+              "fieldDefaultValue": "",
+              "fieldFlag": "blocks-storage.oci.bucket-name",
+              "fieldType": "string"
+            },
+            {
+              "kind": "field",
+              "name": "region",
+              "required": false,
+              "desc": "OCI region of the bucket, for example us-ashburn-1. With the resource-principal provider it overrides OCI_RESOURCE_PRINCIPAL_REGION, which is otherwise required.",
+              "fieldValue": null,
+              "fieldDefaultValue": "",
+              "fieldFlag": "blocks-storage.oci.region",
+              "fieldType": "string"
+            },
+            {
+              "kind": "field",
+              "name": "namespace",
+              "required": false,
+              "desc": "OCI Object Storage namespace of the tenancy. When empty it is looked up on start, which needs a permission (read objectstorage-namespaces) that a policy scoped to one bucket does not grant, so set it in that case.",
+              "fieldValue": null,
+              "fieldDefaultValue": "",
+              "fieldFlag": "blocks-storage.oci.namespace",
+              "fieldType": "string"
             }
           ],
           "fieldValue": null,
@@ -17591,7 +17641,7 @@
           "kind": "field",
           "name": "backend",
           "required": false,
-          "desc": "Backend storage to use. Supported backends are: s3, gcs, azure, swift, filesystem, local.",
+          "desc": "Backend storage to use. Supported backends are: s3, gcs, azure, swift, oci, filesystem, local.",
           "fieldValue": null,
           "fieldDefaultValue": "filesystem",
           "fieldFlag": "ruler-storage.backend",
@@ -18615,6 +18665,56 @@
               "fieldFlag": "ruler-storage.swift.request-timeout",
               "fieldType": "duration",
               "fieldCategory": "advanced"
+            }
+          ],
+          "fieldValue": null,
+          "fieldDefaultValue": null
+        },
+        {
+          "kind": "block",
+          "name": "oci",
+          "required": false,
+          "desc": "",
+          "blockEntries": [
+            {
+              "kind": "field",
+              "name": "provider",
+              "required": false,
+              "desc": "How requests to OCI Object Storage are authenticated. Supported values are: resource-principal, default, instance-principal, oke-workload-identity.",
+              "fieldValue": null,
+              "fieldDefaultValue": "resource-principal",
+              "fieldFlag": "ruler-storage.oci.provider",
+              "fieldType": "string"
+            },
+            {
+              "kind": "field",
+              "name": "bucket_name",
+              "required": false,
+              "desc": "OCI Object Storage bucket name.",
+              "fieldValue": null,
+              "fieldDefaultValue": "",
+              "fieldFlag": "ruler-storage.oci.bucket-name",
+              "fieldType": "string"
+            },
+            {
+              "kind": "field",
+              "name": "region",
+              "required": false,
+              "desc": "OCI region of the bucket, for example us-ashburn-1. With the resource-principal provider it overrides OCI_RESOURCE_PRINCIPAL_REGION, which is otherwise required.",
+              "fieldValue": null,
+              "fieldDefaultValue": "",
+              "fieldFlag": "ruler-storage.oci.region",
+              "fieldType": "string"
+            },
+            {
+              "kind": "field",
+              "name": "namespace",
+              "required": false,
+              "desc": "OCI Object Storage namespace of the tenancy. When empty it is looked up on start, which needs a permission (read objectstorage-namespaces) that a policy scoped to one bucket does not grant, so set it in that case.",
+              "fieldValue": null,
+              "fieldDefaultValue": "",
+              "fieldFlag": "ruler-storage.oci.namespace",
+              "fieldType": "string"
             }
           ],
           "fieldValue": null,
@@ -19926,7 +20026,7 @@
           "kind": "field",
           "name": "backend",
           "required": false,
-          "desc": "Backend storage to use. Supported backends are: s3, gcs, azure, swift, filesystem, local.",
+          "desc": "Backend storage to use. Supported backends are: s3, gcs, azure, swift, oci, filesystem, local.",
           "fieldValue": null,
           "fieldDefaultValue": "filesystem",
           "fieldFlag": "alertmanager-storage.backend",
@@ -20950,6 +21050,56 @@
               "fieldFlag": "alertmanager-storage.swift.request-timeout",
               "fieldType": "duration",
               "fieldCategory": "advanced"
+            }
+          ],
+          "fieldValue": null,
+          "fieldDefaultValue": null
+        },
+        {
+          "kind": "block",
+          "name": "oci",
+          "required": false,
+          "desc": "",
+          "blockEntries": [
+            {
+              "kind": "field",
+              "name": "provider",
+              "required": false,
+              "desc": "How requests to OCI Object Storage are authenticated. Supported values are: resource-principal, default, instance-principal, oke-workload-identity.",
+              "fieldValue": null,
+              "fieldDefaultValue": "resource-principal",
+              "fieldFlag": "alertmanager-storage.oci.provider",
+              "fieldType": "string"
+            },
+            {
+              "kind": "field",
+              "name": "bucket_name",
+              "required": false,
+              "desc": "OCI Object Storage bucket name.",
+              "fieldValue": null,
+              "fieldDefaultValue": "",
+              "fieldFlag": "alertmanager-storage.oci.bucket-name",
+              "fieldType": "string"
+            },
+            {
+              "kind": "field",
+              "name": "region",
+              "required": false,
+              "desc": "OCI region of the bucket, for example us-ashburn-1. With the resource-principal provider it overrides OCI_RESOURCE_PRINCIPAL_REGION, which is otherwise required.",
+              "fieldValue": null,
+              "fieldDefaultValue": "",
+              "fieldFlag": "alertmanager-storage.oci.region",
+              "fieldType": "string"
+            },
+            {
+              "kind": "field",
+              "name": "namespace",
+              "required": false,
+              "desc": "OCI Object Storage namespace of the tenancy. When empty it is looked up on start, which needs a permission (read objectstorage-namespaces) that a policy scoped to one bucket does not grant, so set it in that case.",
+              "fieldValue": null,
+              "fieldDefaultValue": "",
+              "fieldFlag": "alertmanager-storage.oci.namespace",
+              "fieldType": "string"
             }
           ],
           "fieldValue": null,
@@ -23014,7 +23164,7 @@
               "kind": "field",
               "name": "backend",
               "required": false,
-              "desc": "Backend storage to use. Supported backends are: s3, gcs, azure, swift, filesystem.",
+              "desc": "Backend storage to use. Supported backends are: s3, gcs, azure, swift, oci, filesystem.",
               "fieldValue": null,
               "fieldDefaultValue": "filesystem",
               "fieldFlag": "common.storage.backend",
@@ -24038,6 +24188,56 @@
                   "fieldFlag": "common.storage.swift.request-timeout",
                   "fieldType": "duration",
                   "fieldCategory": "advanced"
+                }
+              ],
+              "fieldValue": null,
+              "fieldDefaultValue": null
+            },
+            {
+              "kind": "block",
+              "name": "oci",
+              "required": false,
+              "desc": "",
+              "blockEntries": [
+                {
+                  "kind": "field",
+                  "name": "provider",
+                  "required": false,
+                  "desc": "How requests to OCI Object Storage are authenticated. Supported values are: resource-principal, default, instance-principal, oke-workload-identity.",
+                  "fieldValue": null,
+                  "fieldDefaultValue": "resource-principal",
+                  "fieldFlag": "common.storage.oci.provider",
+                  "fieldType": "string"
+                },
+                {
+                  "kind": "field",
+                  "name": "bucket_name",
+                  "required": false,
+                  "desc": "OCI Object Storage bucket name.",
+                  "fieldValue": null,
+                  "fieldDefaultValue": "",
+                  "fieldFlag": "common.storage.oci.bucket-name",
+                  "fieldType": "string"
+                },
+                {
+                  "kind": "field",
+                  "name": "region",
+                  "required": false,
+                  "desc": "OCI region of the bucket, for example us-ashburn-1. With the resource-principal provider it overrides OCI_RESOURCE_PRINCIPAL_REGION, which is otherwise required.",
+                  "fieldValue": null,
+                  "fieldDefaultValue": "",
+                  "fieldFlag": "common.storage.oci.region",
+                  "fieldType": "string"
+                },
+                {
+                  "kind": "field",
+                  "name": "namespace",
+                  "required": false,
+                  "desc": "OCI Object Storage namespace of the tenancy. When empty it is looked up on start, which needs a permission (read objectstorage-namespaces) that a policy scoped to one bucket does not grant, so set it in that case.",
+                  "fieldValue": null,
+                  "fieldDefaultValue": "",
+                  "fieldFlag": "common.storage.oci.namespace",
+                  "fieldType": "string"
                 }
               ],
               "fieldValue": null,
