@@ -27,3 +27,5 @@ spec:
   dependsOn:
     - component:default/objstore
     - component:default/github-workflows
+  consumesApis:
+    - api:default/image-bump
