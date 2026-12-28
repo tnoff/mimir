@@ -103,7 +103,7 @@ jobs:
   trigger-bump:
     name: Trigger docker-apps bump
     needs: push-image
-    uses: tnoff/github-workflows/.github/workflows/trigger-bump-dispatch.yml@7e08d473b47ec1055b5cbfd39d841acd8112ec1c  # trigger-bump-dispatch-v1.0.2
+    uses: tnoff/github-workflows/.github/workflows/trigger-bump-dispatch.yml@7b7ef2b1483b83795dd17a267d544a754fc0110e  # trigger-bump-dispatch-v1.1.0
     with:
       bump_source: mimir-oci
       image: ${{ needs.push-image.outputs.image }}
@@ -121,7 +121,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: tnoff/github-workflows/.github/workflows/techdocs-publish-oidc.yml@057fc60270d3857b4b14de0361b7e9b6ee2889a1  # techdocs-publish-oidc-v1.1.4
+    uses: tnoff/github-workflows/.github/workflows/techdocs-publish-oidc.yml@ac710a1d4dd7ff0bb4446ededb4990bb2618a040  # techdocs-publish-oidc-v1.1.5
     with:
       entity_ref: default/Component/mimir-oci
       source_dir: fork-techdocs
