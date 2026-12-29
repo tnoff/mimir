@@ -1,7 +1,7 @@
 # tnoff fork only: upstream's cmd/mimir/Dockerfile copies a binary that `make` built outside the image, which the
 # fork's CD does not run. This one builds from source, the same flags as upstream's Makefile (GO_FLAGS), on the
 # runner's own architecture (arm64: the cluster is OKE Ampere A1). Not in upstream, so a rebase cannot conflict.
-ARG GO_VERSION=1.26.11
+ARG GO_VERSION=1.26.12
 
 FROM golang:${GO_VERSION} AS build
 ARG REVISION=unknown
