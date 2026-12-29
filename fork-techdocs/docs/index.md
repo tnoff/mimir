@@ -43,6 +43,7 @@ echo mimir-3.2.8 > .fork-base && git commit -am "chore: rebase onto upstream mim
 ```
 
 Then regenerate `vendor/` (`go mod vendor`) and the generated reference files (`make BUILD_IN_CONTAINER=false doc`),
+set `GO_VERSION` in `cmd/mimir/Dockerfile.fork` to the `go` line of the new `go.mod` (the image's `GOTOOLCHAIN=local` refuses an older Go, which failed the build for 3.2.8),
 re-run `go test ./pkg/storage/bucket/... ./cmd/mimir/`, and open a PR into `main`. Merge it with **rebase or
 squash**: it is our commits only, so there is no upstream history to keep. The image builds on the merge. If
 upstream's `go.mod` moves its pinned `thanos-io/objstore` commit, rebase the objstore fork's `mimir-base` branch onto
